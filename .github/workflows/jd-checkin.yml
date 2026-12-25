@@ -20,5 +20,5 @@ jobs:
           JD_COOKIE_RAW: ${{ secrets.JD_COOKIE }}
         run: |
           printf '%s' "$JD_COOKIE_RAW" > /tmp/jd_cookie.txt
-          sed -i '/[Rr]eferer/d' /tmp/jd_cookie.txt
+          python3 -c "import re; s=open('/tmp/jd_cookie.txt').read(); s=re.sub(r\"-H\s+'[Rr]eferer:[^']*'\",'',s); s=re.sub(r'-H\s+\"[Rr]eferer:[^\"]*\"','',s); s=re.sub(r\"--header\s+'[Rr]eferer:[^']*'\",'',s); open('/tmp/jd_cookie.txt','w').write(s)"
           JD_COOKIE="$(cat /tmp/jd_cookie.txt)" xvfb-run -a python jd_yjwc.py
