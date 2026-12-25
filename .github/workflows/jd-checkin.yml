@@ -34,6 +34,9 @@ jobs:
               if s2==s:
                   s2=re.sub(r'(--data(?:-raw|-binary)?\s+"[^"]*)"', r'\1'+f+'"', s, count=1)
               s=s2
+          s=re.sub(r"d_brand=[^&;\'\"\s]*", 'd_brand=apple', s)
+          s=re.sub(r"d_model=[^&;\'\"\s]*", 'd_model=iPhone18,3', s)
+          s=re.sub(r"osVersion=[^&;\'\"\s]*", 'osVersion=27.2', s)
           wg=os.environ.get('JD_WG_RAW','')
           if wg and 'wg-sdk-token' not in s:
             s=s.rstrip()+';wg-sdk-token='+wg
