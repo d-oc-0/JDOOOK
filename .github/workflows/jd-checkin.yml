@@ -21,5 +21,15 @@ jobs:
         run: |
           printf '%s' "$JD_COOKIE_RAW" > /tmp/jd_cookie.txt
           python3 -c "import re; s=open('/tmp/jd_cookie.txt').read(); s=re.sub(r\"-H\s+'[Rr]eferer:[^']*'\",'',s); s=re.sub(r'-H\s+\"[Rr]eferer:[^\"]*\"','',s); s=re.sub(r\"--header\s+'[Rr]eferer:[^']*'\",'',s); open('/tmp/jd_cookie.txt','w').write(s)"
-          grep -q "d_brand" /tmp/jd_cookie.txt || printf ';uuid=5668da39-9f62-4d26-8f82-d0306ca29ce4;d_brand=Apple;d_model=iPhone17;osVersion=27.2' >> /tmp/jd_cookie.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/jd_cookie.txt').read()
+          f='&uuid=5668da39-9f62-4d26-8f82-d0306ca29ce4&d_brand=Apple&d_model=iPhone17&osVersion=27.2'
+          if 'd_brand' not in s:
+              s2=re.sub(r"(--data(?:-raw|-binary)?\s+'[^']*)'", r'\1'+f+"'", s, count=1)
+              if s2==s:
+                  s2=re.sub(r'(--data(?:-raw|-binary)?\s+"[^"]*)"', r'\1'+f+'"', s, count=1)
+              s=s2
+          open('/tmp/jd_cookie.txt','w').write(s)
+          PY
           JD_COOKIE="$(cat /tmp/jd_cookie.txt)" xvfb-run -a python jd_yjwc.py
