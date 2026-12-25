@@ -20,6 +20,7 @@ jobs:
         env:
           JD_COOKIE_RAW: ${{ secrets.JD_COOKIE }}
           JD_UUID_RAW: ${{ secrets.JD_UUID }}
+          JD_WG_RAW: ${{ secrets.JD_WG }}
         run: |
           printf '%s' "$JD_COOKIE_RAW" > /tmp/jd_cookie.txt
           python3 -c "import re; s=open('/tmp/jd_cookie.txt').read(); s=re.sub(r\"-H\s+'[Rr]eferer:[^']*'\",'',s); s=re.sub(r'-H\s+\"[Rr]eferer:[^\"]*\"','',s); s=re.sub(r\"--header\s+'[Rr]eferer:[^']*'\",'',s); open('/tmp/jd_cookie.txt','w').write(s)"
@@ -33,6 +34,9 @@ jobs:
               if s2==s:
                   s2=re.sub(r'(--data(?:-raw|-binary)?\s+"[^"]*)"', r'\1'+f+'"', s, count=1)
               s=s2
+          wg=os.environ.get('JD_WG_RAW','')
+          if wg and 'wg-sdk-token' not in s:
+            s=s.rstrip()+';wg-sdk-token='+wg
           open('/tmp/jd_cookie.txt','w').write(s)
           PY
           JD_COOKIE="$(cat /tmp/jd_cookie.txt)" xvfb-run -a python -u jd_yjwc.py
