@@ -29,17 +29,18 @@ jobs:
           s=open('/tmp/jd_cookie.txt').read()
           f='&uuid='+os.environ.get('JD_UUID_RAW','')+'&d_brand=apple&d_model=iPhone18,3&osVersion=27.2'
           s=re.sub(r'uuid=[^&\'\"]*', 'uuid='+os.environ.get('JD_UUID_RAW',''), s)
+          s=re.sub(r"[&;]d_brand=[^&;\'\"\s]*", '', s)
+          s=re.sub(r"[&;]d_model=[^&;\'\"\s]*", '', s)
+          s=re.sub(r"[&;]osVersion=[^&;\'\"\s]*", '', s)
           if 'd_brand' not in s:
               s2=re.sub(r"(--data(?:-raw|-binary)?\s+'[^']*)'", r'\1'+f+"'", s, count=1)
               if s2==s:
                   s2=re.sub(r'(--data(?:-raw|-binary)?\s+"[^"]*)"', r'\1'+f+'"', s, count=1)
               s=s2
-          s=re.sub(r"d_brand=[^&;\'\"\s]*", 'd_brand=apple', s)
-          s=re.sub(r"d_model=[^&;\'\"\s]*", 'd_model=iPhone18,3', s)
-          s=re.sub(r"osVersion=[^&;\'\"\s]*", 'osVersion=27.2', s)
           wg=os.environ.get('JD_WG_RAW','')
           if wg and 'wg-sdk-token' not in s:
             s=s.rstrip()+';wg-sdk-token='+wg
+          print('diag osVersion', s.count('osVersion'), 'd_brand', s.count('d_brand'), 'wg-sdk-token', s.count('wg-sdk-token'))
           open('/tmp/jd_cookie.txt','w').write(s)
           PY
           JD_COOKIE="$(cat /tmp/jd_cookie.txt)" xvfb-run -a python -u jd_yjwc.py
