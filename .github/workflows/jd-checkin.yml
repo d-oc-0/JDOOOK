@@ -6,6 +6,7 @@ on:
 jobs:
   checkin:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,14 +19,15 @@ jobs:
       - name: Run JD checkin
         env:
           JD_COOKIE_RAW: ${{ secrets.JD_COOKIE }}
+          JD_UUID_RAW: ${{ secrets.JD_UUID }}
         run: |
           printf '%s' "$JD_COOKIE_RAW" > /tmp/jd_cookie.txt
           python3 -c "import re; s=open('/tmp/jd_cookie.txt').read(); s=re.sub(r\"-H\s+'[Rr]eferer:[^']*'\",'',s); s=re.sub(r'-H\s+\"[Rr]eferer:[^\"]*\"','',s); s=re.sub(r\"--header\s+'[Rr]eferer:[^']*'\",'',s); open('/tmp/jd_cookie.txt','w').write(s)"
           python3 - <<'PY'
-          import re
+          import re, os
           s=open('/tmp/jd_cookie.txt').read()
-          f='&uuid=295b367667ca31ed96a2e28704ed32d48cbc125c&d_brand=Apple&d_model=iPhone17&osVersion=27.2'
-          s=re.sub(r'uuid=[^&\'\"]*', 'uuid=295b367667ca31ed96a2e28704ed32d48cbc125c', s)
+          f='&uuid='+os.environ.get('JD_UUID_RAW','')+'&d_brand=apple&d_model=iPhone18,3&osVersion=27.2'
+          s=re.sub(r'uuid=[^&\'\"]*', 'uuid='+os.environ.get('JD_UUID_RAW',''), s)
           if 'd_brand' not in s:
               s2=re.sub(r"(--data(?:-raw|-binary)?\s+'[^']*)'", r'\1'+f+"'", s, count=1)
               if s2==s:
@@ -33,4 +35,4 @@ jobs:
               s=s2
           open('/tmp/jd_cookie.txt','w').write(s)
           PY
-          JD_COOKIE="$(cat /tmp/jd_cookie.txt)" xvfb-run -a python jd_yjwc.py
+          JD_COOKIE="$(cat /tmp/jd_cookie.txt)" xvfb-run -a python -u jd_yjwc.py
