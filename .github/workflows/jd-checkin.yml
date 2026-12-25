@@ -17,5 +17,7 @@ jobs:
           pip install requests prettytable
       - name: Run JD checkin
         env:
-          JD_COOKIE: ${{ secrets.JD_COOKIE }}
-        run: xvfb-run -a python jd_yjwc.py
+          JD_COOKIE_RAW: ${{ secrets.JD_COOKIE }}
+        run: |
+          printf '%s' "$JD_COOKIE_RAW" > /tmp/jd_cookie.txt
+          JD_COOKIE=/tmp/jd_cookie.txt xvfb-run -a python jd_yjwc.py
