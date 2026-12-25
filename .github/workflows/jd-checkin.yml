@@ -24,7 +24,8 @@ jobs:
           python3 - <<'PY'
           import re
           s=open('/tmp/jd_cookie.txt').read()
-          f='&uuid=5668da39-9f62-4d26-8f82-d0306ca29ce4&d_brand=Apple&d_model=iPhone17&osVersion=27.2'
+          f='&d_brand=Apple&d_model=iPhone17&osVersion=27.2'
+          s=re.sub(r'uuid=[^&\'\"]*', 'uuid=5668da39-9f62-4d26-8f82-d0306ca29ce4', s)
           if 'd_brand' not in s:
               s2=re.sub(r"(--data(?:-raw|-binary)?\s+'[^']*)'", r'\1'+f+"'", s, count=1)
               if s2==s:
