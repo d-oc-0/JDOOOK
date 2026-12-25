@@ -40,6 +40,8 @@ jobs:
           wg=os.environ.get('JD_WG_RAW','')
           if wg and 'wg-sdk-token' not in s:
             s=s.rstrip()+';wg-sdk-token='+wg
+          if ';osVersion=27.2' not in s:
+              s=s.rstrip()+';d_brand=apple;d_model=iPhone18,3;osVersion=27.2'
           print('diag osVersion', s.count('osVersion'), 'd_brand', s.count('d_brand'), 'wg-sdk-token', s.count('wg-sdk-token'))
           open('/tmp/jd_cookie.txt','w').write(s)
           PY
