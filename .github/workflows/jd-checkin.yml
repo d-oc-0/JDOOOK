@@ -48,7 +48,7 @@ jobs:
           ua=re.search(r"User-Agent[=:]\s*[\'\"]?(jdapp;[^\'\"]+)", s); ua_any=re.search(r"User-Agent[=:]\s*[\'\"]([^\'\"]+)[\'\"]", s)
           print('diag extract pt_key', bool(pk), len(pk.group(1)) if pk else 0, 'pt_pin', bool(pp), len(pp.group(1)) if pp else 0, 'x-api-eid-token', bool(xe), len(xe.group(1)) if xe else 0, 'User-Agent', bool(ua), len(ua.group(1)) if ua else 0)
           if pk and pp:
-              parts=['pt_key='+pk.group(1),'pt_pin='+pp.group(1)]; ua_val=(ua.group(1) if ua else ua_any.group(1) if ua_any else '').strip().rstrip('\').strip(); parts+=['User-Agent='+ua_val] if ua_val else []; parts.append('uuid='+os.environ.get('JD_UUID','')); parts+=['x-api-eid-token='+xe.group(1)] if xe else []; parts+=['d_brand=apple','d_model=iPhone18,3','osVersion=27.2']; s=';'.join(parts)','')+';x-api-eid-token='+xe.group(1)+';d_brand=apple;d_model=iPhone18,3;osVersion=27.2'
+              parts=['pt_key='+pk.group(1),'pt_pin='+pp.group(1)]; ua_val=(ua.group(1) if ua else ua_any.group(1) if ua_any else '').strip().rstrip('\\').strip(); parts+=['User-Agent='+ua_val] if ua_val else []; parts.append('uuid='+os.environ.get('JD_UUID','')); parts+=['x-api-eid-token='+xe.group(1)] if xe else []; parts+=['d_brand=apple','d_model=iPhone18,3','osVersion=27.2']; s=';'.join(parts)
               if wg:
                   s+=';wg-sdk-token='+wg
           print('diag osVersion', s.count('osVersion'), 'd_brand', s.count('d_brand'), 'wg-sdk-token', s.count('wg-sdk-token'))
